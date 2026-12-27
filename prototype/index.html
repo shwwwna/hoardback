@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hopescroll prototype</title>
+<meta name="claude:search" content="Clickable prototype of Hopescroll, an app that turns saved Instagram posts into a short weekly plan and then into books by topic. People finish or swap plan items, search a library, import a saved posts JSON file, and arrange a book. Colourful 1970s cookbook look with a shelf of book spines that thicken as saves are added. Uses sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17111f);--ink:light-dark(#241433,#f8f2ff);--soft:light-dark(#f3eff7,#271e33);--mute:light-dark(#665a73,#b8abc6);--line:light-dark(#d9d0e2,#43364f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.spine b,.brand{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,50px)}h2{font-size:26px}h3{font-size:21px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2456e0;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(20px,calc(50vw - 500px))}
+.brand{font-size:23px;color:inherit;text-decoration:none}
+nav{display:flex;gap:4px}
+nav a{padding:10px 14px;min-height:44px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+main{max-width:1040px;margin:auto;padding:20px 20px 120px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.btn{min-height:44px;padding:9px 18px;border-radius:22px;border:2px solid currentColor;background:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.t0{background:#d42e17;color:#fff}.t1{background:#ffb921;color:#241433}.t2{background:#2149c9;color:#fff}.t3{background:#ff9dc1;color:#241433}
+.plan{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.card{border-radius:6px 18px 18px 6px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:14px;align-content:space-between;position:relative}
+.card>svg{width:110px}
+.card:first-child{grid-row:span 2;grid-template-columns:1fr}.card:first-child>svg{width:min(260px,75%);justify-self:center;order:-1}.card:first-child h2{font-size:clamp(30px,4.5vw,42px)}
+.card .row{grid-column:1/-1}.card p{margin-top:8px;max-width:44ch}
+.card .btn.go{color:inherit;background:currentColor;border-color:currentColor}.card .btn.go span{color:#fff}.t0 .btn.go span,.t2 .btn.go span{color:#241433}
+.gone{grid-column:1/-1;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:12px;grid-row:auto!important}
+.note{background:var(--soft);padding:16px 20px;border-radius:14px;margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.find{width:100%;min-height:48px;border:2px solid var(--line);border-radius:24px;background:var(--bg);padding:0 20px;margin-bottom:12px}
+.chip{min-height:44px;border-radius:22px;border:2px solid var(--line);background:none;padding:0 16px;font-weight:600;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{list-style:none;padding:0;margin:18px 0 0}
+.list li{border-bottom:1px solid var(--line)}
+.item{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer}
+.item i{display:grid;place-items:center;width:44px;height:52px;border-radius:3px 8px 8px 3px}.item i svg{width:34px}
+.item b,.item span{display:block}
+.shelf{display:flex;align-items:end;gap:5px;height:390px;padding:0 14px;border-bottom:16px solid #8a4b2a;overflow-x:auto;overflow-y:hidden}
+.spine{border:0;cursor:pointer;border-radius:5px 5px 0 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 0 14px;flex:none;box-shadow:inset 7px 0 rgb(255 255 255/.16),inset -7px 0 rgb(0 0 0/.13);transition:transform .2s}
+.spine:hover{transform:translateY(-10px)}.spine b{writing-mode:vertical-rl;font-size:25px;white-space:nowrap}.spine svg{width:46px}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:26px}
+.tally a{color:inherit;text-decoration:none;display:block}
+.bar{height:10px;border-radius:5px;background:var(--soft);margin:5px 0 2px;overflow:hidden}.bar div{height:100%}
+.edit{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}
+.cover{aspect-ratio:2/3;border-radius:4px 12px 12px 4px;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 12px 0 rgb(0 0 0/.13);overflow-wrap:anywhere}
+.cover svg{width:85%;align-self:center}.cover h2{font-size:34px}
+.field{display:block;font-weight:600;margin-top:14px}.field input,.field select,.field textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:400}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;align-items:center}
+.sq{width:44px;height:44px;border:2px solid var(--line);border-radius:12px;background:none;cursor:pointer;display:grid;place-items:center}.sq:disabled{opacity:.3}.sq svg{width:18px}
+.pages{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 18px}
+.page{flex:none;width:min(330px,82vw);aspect-ratio:2/3;scroll-snap-align:center;border:1px solid #d9d0e2;border-radius:3px 9px 9px 3px;padding:26px 24px;overflow:auto;font-size:15px}
+.page:not(.cover){background:#fff;color:#241433}.page.cover{border:0;overflow:hidden}.page ul,.page ol{padding-left:18px}.page img{width:100%;border-radius:4px;margin-top:10px}.page h3{margin-bottom:10px}
+.page blockquote{margin:14px 0 0;padding:12px 14px;border-radius:8px}
+dialog{border:0;border-radius:20px;padding:26px;width:min(520px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(25 12 38/.6)}
+dialog ul{padding-left:20px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);border-radius:26px;padding:6px 8px 6px 20px;display:flex;gap:12px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px)}#toast[hidden]{display:none}
+#toast button{border:0;background:none;font-weight:700;min-height:44px;padding:0 14px;text-decoration:underline;cursor:pointer}
+.drop{border-radius:6px 20px 20px 6px;padding:28px;display:grid;gap:14px;justify-items:start}
+.drop input{max-width:100%}.pick{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;cursor:pointer}.pick input{width:22px;height:22px;accent-color:#d42e17}
+footer{max-width:1040px;margin:auto;padding:0 20px 110px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media(max-width:680px){nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px max(8px,env(safe-area-inset-bottom));justify-content:space-around}nav a{padding:10px 12px;font-size:15px}#toast{bottom:78px}.plan,.edit{grid-template-columns:minmax(0,1fr)}.card:first-child>svg{width:180px}.card{grid-template-columns:minmax(0,1fr) 84px}.card>svg{width:84px}.edit>.cover{width:210px}main{padding-top:8px;padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><a class="brand" href="#week">Hopescroll</a><nav aria-label="Main"><a href="#week">This week</a><a href="#library">Library</a><a href="#shelf">Shelf</a><a href="#add">Add</a></nav></header>
+<main id="main"></main>
+<footer class="small mute"><span>Prototype with sample saves. Changes stay in this browser.</span><button class="btn small" data-a="reset">Start over</button></footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=['Weeknight dinners','Baking','Lisbon trip','Fix the flat'];
+const HEX=['#d42e17','#ffb921','#2149c9','#ff9dc1'];
+const ART=[
+'<path d="M14 54h72v18q0 16-16 16H30q-16 0-16-16z" fill="#241433"/><path d="M14 54h16v34q-16 0-16-16z" fill="#4a3360"/><path d="M3 58h12v8H3zM85 58h12v8H85z" fill="#241433"/><ellipse cx="50" cy="54" rx="36" ry="9" fill="#ffb921"/><circle cx="37" cy="53" r="5" fill="#fff"/><circle cx="55" cy="56" r="4" fill="#ff9dc1"/><circle cx="66" cy="52" r="4" fill="#fff"/><path d="M34 38q-8-9 0-17t0-16M52 38q-8-9 0-17t0-16M70 38q-8-9 0-17t0-16" fill="none" stroke="#ffd9c9" stroke-width="5" stroke-linecap="round"/>',
+'<path d="M8 58q0-32 42-32t42 32q0 9-8 11v15H16V69q-8-2-8-11z" fill="#a84a16"/><path d="M8 58q0-32 42-32-26 8-26 32v26h-8V69q-8-2-8-11z" fill="#d2712a"/><path d="M34 36l10 16M50 33l10 16M66 36l9 15" stroke="#ffe3ab" stroke-width="6" stroke-linecap="round"/>',
+'<path d="M12 28q0-8 8-8h60q8 0 8 8v48H12z" fill="#ffb921"/><path d="M12 56h76v20H12z" fill="#fff"/><path d="M20 30h16v20H20zM42 30h16v20H42zM64 30h16v20H64z" fill="#17308c"/><path d="M50 20V6M38 6h24" stroke="#fff" stroke-width="4"/><circle cx="30" cy="78" r="8" fill="#241433"/><circle cx="70" cy="78" r="8" fill="#241433"/><circle cx="50" cy="65" r="5" fill="#ff9dc1"/><path d="M0 90h100" stroke="#fff" stroke-width="4"/>',
+'<path d="M44 34h14v58q-7 6-14 0z" fill="#d42e17"/><path d="M44 34h5v60q-3-1-5-2z" fill="#ff6a4d"/><path d="M20 12h44q18 0 24 18-12-6-24-4H20z" fill="#241433"/><path d="M20 12h12v14H20z" fill="#5a4070"/>'];
+const art=i=>`<svg viewBox="0 0 100 96" aria-hidden="true">${ART[i]}</svg>`;
+// title, minutes, handle, saved in, summary, points
+const RAW=[[
+['Miso butter mushrooms on toast',20,'pan.and.plenty','March','Mushrooms browned hard, then glazed with miso and butter. Dinner in one pan.','Brown the mushrooms without moving them|Stir miso into butter off the heat|Pile onto thick toast'],
+['One-pot lemon chickpea orzo',25,'thelazyladle','May','Orzo cooked in stock with chickpeas until it turns creamy by itself.','Toast the orzo first|Add stock and chickpeas|Finish with lemon and dill'],
+['Crispy gochujang tofu',30,'soyfarsogood','June','Torn tofu, baked crisp and tossed in a sticky chilli sauce.','Tear the tofu, don’t cut it|Bake until crisp|Toss in sauce at the last minute'],
+['Sheet-pan sausages and grapes',40,'trayday','August','Grapes burst and make the sauce. Everything goes on one tray.','Heat the tray first|Add red onion and grapes|Splash with vinegar at the end'],
+['Tomato egg drop noodles',15,'fifteenminutefeast','January','A quick tomato broth with ribbons of egg and whichever noodles you have.','Fry the tomatoes until jammy|Pour the egg in slowly|Add spring onion'],
+['Green curry risotto',45,'stirhappy','April','Risotto method, green curry flavours, coconut milk in place of wine.','Fry the paste first|Add warm stock in stages|Finish with lime'],
+['Smoky bean tacos',20,'beanscene','July','Tinned black beans mashed with smoked paprika, topped with quick pickles.','Pickle the onions first|Mash half the beans|Char the tortillas'],
+['Crushed pea and feta pasta',18,'forkandaway','May','Frozen peas, feta and pasta water make the whole sauce.','Crush half the peas|Save the pasta water|Add mint'],
+['Peanut noodles with cucumber',15,'coldnoodleclub','June','Cold noodles for nights when the oven is not an option.','Rinse the noodles cold|Loosen the sauce with warm water|Smash the cucumber'],
+['Roast cabbage with anchovy crumbs',50,'trayday','October','Cabbage wedges roasted until dark at the edges, under salty crumbs.','Cut thick wedges|Roast cut side down|Fry the crumbs separately'],
+['Weeknight dal with burnt garlic',35,'thelazyladle','February','Red lentils, hardly any chopping, and a hot garlic oil on top.','Simmer the lentils until soft|Sizzle garlic and cumin|Pour over while it spits'],
+['Harissa salmon tray',25,'trayday','September','Salmon and potatoes on one tray with a harissa yoghurt.','Start the potatoes first|Add salmon near the end|Swirl harissa into yoghurt'],
+['Leek and mustard gnocchi',25,'forkandaway','November','Shop-bought gnocchi crisped in a pan with soft leeks.','Don’t boil the gnocchi|Soften leeks slowly|Stir in mustard'],
+['Kimchi fried rice',15,'soyfarsogood','March','Yesterday’s rice, old kimchi, and an egg on top.','Use cold rice|Fry the kimchi first|Add a fried egg']],
+[['Olive oil orange cake',70,'crumbcourt','April','A one-bowl cake that is better the next day.','Rub zest into the sugar|Mix by hand|Rest overnight'],
+['No-knead seeded loaf',60,'proofandpatience','January','An overnight loaf baked in a lidded pot.','Mix the night before|Heat the pot|Cool before slicing'],
+['Brown butter rye cookies',45,'crumbcourt','May','Rye flour gives these a toasty edge.','Brown the butter|Chill the dough|Pull them while soft'],
+['Cardamom buns',150,'proofandpatience','November','A weekend project with a knot worth practising.','Grind the cardamom fresh|Twist, then tuck|Brush with syrup'],
+['Focaccia with potatoes',90,'dimpledept','July','Thin potatoes on a very wet dough.','Oil the tin well|Dimple deeply|Slice potatoes thin'],
+['Lemon bars that set',60,'crumbcourt','March','Sharp filling on a shortbread base.','Bake the base first|Pour filling on hot|Chill before cutting'],
+['Cheddar and chive scones',35,'dimpledept','August','A fast savoury bake.','Keep the butter cold|Fold, don’t knead|Bake close together'],
+['Banana bread, less sweet',65,'proofandpatience','February','Yoghurt and walnuts in place of extra sugar.','Use black bananas|Fold in walnuts|Rest before slicing']],
+[['Tiny tiled bar in Alfama',90,'lisbonslowly','October','A small bar known for its tiles and its tinned fish.','Go early|Order the tinned fish'],
+['Tram 28, before the crowds',60,'lisbonslowly','October','Ride the famous tram first thing, from the end of the line.','Start at the terminus|Sit on the right'],
+['Sunset from Graça',45,'miradouromap','September','A viewpoint with a kiosk and room to sit.','Bring a jacket|Arrive before sunset'],
+['Custard tart comparison walk',120,'pastelpatrol','November','Four bakeries, one opinion at the end.','Order one each time|Add cinnamon'],
+['Tile museum morning',120,'miradouromap','August','Centuries of tiles in an old convent.','Check opening days|Look for the city panorama'],
+['Ferry to Cacilhas',90,'lisbonslowly','July','A cheap crossing with a good view back.','Sit upstairs|Walk the waterfront']],
+[['Patch a nail hole properly',30,'tenantfixes','June','Fill, sand and touch up so it disappears.','Fill slightly proud|Sand when dry|Dab the paint'],
+['Quiet a squeaky hinge',10,'tenantfixes','May','Clean the pin before oiling it.','Lift the pin|Wipe it clean|Oil and replace'],
+['Re-seal the bath',90,'gripandgrout','March','New sealant in a clean, dry joint.','Remove all the old sealant|Fill the bath first|Smooth in one pass'],
+['Hang a shelf that stays up',60,'gripandgrout','April','Match the fixing to the wall.','Find out what the wall is|Mark a level line|Use the right plugs'],
+['Revive a wooden board',20,'tenantfixes','August','Salt, lemon, then oil.','Scrub with salt|Dry fully|Oil overnight']]];
+const DONE={0:'Added chilli. Ate it standing up.',4:'Third time this month. Sesame oil helps.',13:'Kimchi was very old. Correct decision.',14:'Made it for Nan. She asked for the tin back full.',17:'The knots look like knots now.',22:'Cold, windy, worth it.'};
+const fresh=()=>{let id=0;const saves=RAW.flatMap((a,t)=>a.map(r=>{const i=id++;return{id:'s'+i,t,title:r[0],min:r[1],by:r[2],when:r[3],sum:r[4],pts:r[5].split('|'),ok:true,done:i in DONE?{note:DONE[i]}:null}}));
+return{v:1,n:0,saves,plan:[{id:'s1'},{id:'s18'},{id:'s29'}],books:{}}};
+let S;try{S=JSON.parse(localStorage.hopescroll1)}catch{}if(S?.v!==1)S=fresh();
+let q='',chip=-1,found=null,undo=null,timer,photo=null,preview=false;
+const store=()=>{try{localStorage.hopescroll1=JSON.stringify(S)}catch{}};
+const by=id=>S.saves.find(s=>s.id===id),of=t=>S.saves.filter(s=>s.t===t&&s.ok),dn=t=>of(t).filter(s=>s.done).length,ready=t=>of(t).length>=12&&dn(t)>=4;
+const mins=m=>m?m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':''):'Time not in the post';
+function toast(m,u=true){clearTimeout(timer);const e=$('#toast');e.innerHTML=`<span>${esc(m)}</span>${u&&undo?'<button data-a="undo">Undo</button>':'<span style="width:8px;height:44px"></span>'}`;e.hidden=false;timer=setTimeout(()=>e.hidden=true,7000)}
+function change(f,m){undo=JSON.stringify(S);f();store();draw();if(m)toast(m)}
+const line=s=>`<li><button class="item" data-a="open" data-id="${s.id}"><i class="t${s.t}">${art(s.t)}</i><span><b>${esc(s.title)}</b><span class="small mute">${s.ok?esc(mins(s.min)):'Needs a caption'}, @${esc(s.by)}, saved ${esc(s.when)}</span></span><span class="small"><b>${s.done?'Done':''}</b></span></button></li>`;
+const V={
+week(){const p=S.plan.map(x=>({...x,s:by(x.id)})).filter(x=>x.s),live=p.filter(x=>!x.st),sum=live.reduce((a,x)=>a+(x.s.min||0),0),t=[0,1,2,3].find(t=>ready(t));
+return`<div class="top"><h1>${live.length?live.length+(live.length>1?' things':' thing')+' worth doing this week':'That’s your week'}</h1><p class="mute">${live.length?`${mins(sum)} of your 3 hours`:'New plan on Sunday.'}</p></div>
+<div class="plan">${[...live,...p.filter(x=>x.st)].map(({s,st})=>st?`<article class="card gone"><h3>${esc(s.title)}</h3><span class="mute">${st}</span></article>`:`<article class="card t${s.t}"><div><h2>${esc(s.title)}</h2><p>${esc(s.sum)}</p><p><b>${esc(mins(s.min))}</b>. Saved in ${esc(s.when)}.</p></div>${art(s.t)}<div class="row"><button class="btn go" data-a="done" data-id="${s.id}"><span>Mark done</span></button><button class="btn" data-a="open" data-id="${s.id}">See steps</button><button class="btn" data-a="swap" data-id="${s.id}">Swap</button><button class="btn" data-a="skip" data-id="${s.id}">Skip</button></div></article>`).join('')}</div>
+<div class="note">${t!=null?`<p><b>${esc(T[t])} is ready to become a book.</b> ${of(t).length} saves, ${dn(t)} done.</p><a class="btn go" href="#book-${t}">Make the book</a>`:`<p><b>${esc(T[0])}</b> needs ${Math.max(0,4-dn(0))} more done to become a book.</p><a class="btn" href="#shelf">See your shelf</a>`}</div>`},
+library(){return`<div class="top"><h1>Library</h1><p class="mute">${S.saves.length} saves</p></div><input id="q" class="find" type="search" aria-label="Search saves" placeholder="Search saves" value="${esc(q)}"><div class="row">${['All',...T].map((n,i)=>`<button id="c${i}" class="chip" data-a="chip" data-i="${i-1}" aria-pressed="${chip===i-1}">${esc(n)}</button>`).join('')}</div><ul class="list" id="list">${rows()}</ul>`},
+shelf(){return`<div class="top"><h1>Your shelf</h1><p class="mute">Books get thicker as you save.</p></div><div class="shelf">${T.map((n,t)=>`<button class="spine t${t}" data-a="go" data-to="book-${t}" style="width:${54+of(t).length*6}px;height:${[350,310,335,285][t]}px" aria-label="${esc(n)}, ${of(t).length} saves"><b>${esc(n)}</b>${art(t)}</button>`).join('')}</div>
+<div class="tally">${T.map((n,t)=>`<a href="#book-${t}"><h3>${esc(n)}</h3><p class="small">${of(t).length<12?of(t).length+" of 12 saved":of(t).length+" saved"}</p><div class="bar"><div style="width:${Math.min(100,of(t).length/.12)}%;background:${HEX[t]}"></div></div><p class="small">${dn(t)<4?dn(t)+" of 4 done":dn(t)+" done"}</p><div class="bar"><div style="width:${Math.min(100,dn(t)*25)}%;background:${HEX[t]}"></div></div></a>`).join('')}</div>`},
+add(){if(found)return picker();return`<div class="top"><h1>Bring in your saved posts</h1></div><div class="drop t1"><h2>Upload your Instagram export</h2><p>Choose <b>saved_posts.json</b> from the file Instagram sent you. It is read on this device and not uploaded.</p><input type="file" id="file" accept=".json,application/json" aria-label="Choose saved_posts.json"><p id="err" role="alert"></p></div>
+<div class="note"><p><b>No file yet?</b> Try a sample.</p><div class="row"><button class="btn" data-a="sample" data-i="1">Sample with captions</button><button class="btn" data-a="sample" data-i="0">Sample with links only</button></div></div>
+<h2 style="margin-top:32px">Get your file from Instagram</h2><ol><li>Open Accounts Center, then Your information and permissions.</li><li>Choose Export your information.</li><li>Pick Saved only, JSON format, All time.</li><li>Instagram tells you when it’s ready. Unzip it and look for saved_posts.json.</li></ol><p class="small mute">Menu names can change.</p>`}};
+function rows(){const w=q.toLowerCase(),r=S.saves.filter(s=>(chip<0||s.t===chip)&&(s.title+s.by+s.sum+s.pts.join()).toLowerCase().includes(w));return r.map(line).join('')||'<li style="padding:24px 0">No saves match. Try another word or topic.</li>'}
+function picker(){const c=found.filter(f=>f.cap).length,shown=found.slice(0,100);return`<div class="top"><h1>${found.length} saved post${found.length>1?'s':''} found</h1><p><b>${c?c+' with captions':'Links only, no captions'}</b></p></div><p>${c?'Pick the ones you still want. Posts with captions are ready to use.':'Your file says who posted and when, but not what. Pick the ones you want, then paste each caption.'}</p>${found.length>100?'<p class="small mute">Showing the first 100.</p>':''}
+<label class="field">Put them in<select id="topic">${T.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>
+<ul class="list">${shown.map((f,i)=>`<li><label class="pick"><input type="checkbox" id="p${i}" value="${i}"><span><b>${esc(f.cap?f.cap.split('\n')[0].slice(0,90):'Post by @'+f.by)}</b><br><span class="small mute">@${esc(f.by)}, saved ${esc(f.when)}</span></span></label></li>`).join('')}</ul><div class="row" style="margin-top:20px"><button class="btn go" data-a="import">Add to library</button><button class="btn" data-a="cancel">Choose another file</button></div>`}
+function order(t){t=+t;const b=S.books[t]??={title:T[t],ids:null,out:[]};const have=of(t).sort((a,b)=>!!b.done-!!a.done).map(s=>s.id);b.ids=[...(b.ids||[]).filter(i=>have.includes(i)),...have.filter(i=>!(b.ids||[]).includes(i)&&!b.out.includes(i))];return b}
+function book(t){const n=of(t).length,d=dn(t);if(!ready(t))return`<div class="edit"><div class="cover t${t}"><h2>${esc(T[t])}</h2>${art(t)}<span></span></div><div><h1>Not a book yet</h1><p style="margin:12px 0 20px">A book needs 12 saves with 4 done. You have ${n} saved and ${d} done.</p><div class="row"><a class="btn go" href="${n<12?'#add':'#week'}">${n<12?'Add saves':'See this week'}</a></div><ul class="list">${of(t).sort((a,b)=>!!b.done-!!a.done).map(line).join('')}</ul></div></div>`;
+const b=order(t),E=b.ids.map(by);
+const cov=c=>`<div class="${c} t${t}"><h2>${esc(b.title)}</h2>${art(t)}<span>${E.length} saves, ${E.filter(s=>s.done).length} done</span></div>`;
+if(preview)return`<div class="top"><h1>Preview</h1><div class="row"><button class="btn" data-a="turn" data-i="-1">Previous</button><button class="btn" data-a="turn" data-i="1">Next</button><button class="btn go" data-a="prev">Back to editing</button></div></div><div class="pages" id="pages" tabindex="0" aria-label="Book pages">${cov('page cover')}<div class="page"><h3>Contents</h3><ol>${E.map(s=>`<li>${esc(s.title)}</li>`).join('')}</ol></div>${E.map(s=>`<div class="page"><h3>${esc(s.title)}</h3><p>${esc(s.sum)}</p><ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${s.done?.note||s.done?.photo?`<blockquote class="t${t}">${esc(s.done.note)}${s.done.photo?`<img src="${esc(s.done.photo)}" alt="Your photo of ${esc(s.title)}">`:''}</blockquote>`:''}<p class="small" style="margin-top:14px">From a post by @${esc(s.by)}</p></div>`).join('')}</div><p class="small mute">The finished app would also make a PDF. This prototype stops at the preview.</p>`;
+return`<div class="edit">${cov('cover')}<div><h1>Edit your book</h1><label class="field">Title<input id="bt" data-t="${t}" maxlength="60" value="${esc(b.title)}"></label><div class="row" style="margin-top:16px"><button class="btn go" data-a="prev" ${E.length?'':'disabled'}>Preview book</button>${b.out.length?`<button class="btn" data-a="back" data-t="${t}">Put back ${b.out.length} removed</button>`:''}</div><ul class="list">${E.map((s,i)=>`<li class="entry"><button class="item" style="grid-template-columns:1fr;padding:0" data-a="open" data-id="${s.id}"><span><b>${esc(s.title)}</b><span class="small mute">${s.done?'Done: '+esc(s.done.note||'no note'):'Not done yet'}</span></span></button><div class="row" style="flex-wrap:nowrap"><button class="sq" id="u${s.id}" data-a="move" data-t="${t}" data-i="${i}" data-d="-1" aria-label="Move ${esc(s.title)} up" ${i?'':'disabled'}><svg viewBox="0 0 20 20"><path d="M3 13l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><button class="sq" id="d${s.id}" data-a="move" data-t="${t}" data-i="${i}" data-d="1" aria-label="Move ${esc(s.title)} down" ${i<E.length-1?'':'disabled'}><svg viewBox="0 0 20 20"><path d="M3 7l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><button class="sq" data-a="out" data-t="${t}" data-id="${s.id}" aria-label="Remove ${esc(s.title)} from book"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3"/></svg></button></div></li>`).join('')}</ul></div></div>`}
+function draw(){const h=location.hash.slice(1)||'week',f=document.activeElement?.id,m=h.match(/^book-([0-3])$/),k=m?'shelf':V[h]?h:'week';$('#main').innerHTML=m?book(+m[1]):V[k]();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(f)document.getElementById(f)?.focus()}
+const show=h=>{const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal()},shut=()=>$('#dlg').close();
+// Read any known or unknown shape: find post links, then the nearest name, date and caption.
+function parse(j){const out=[],seen=new Set();const flat=(o,k,a)=>{if(o&&typeof o==='object'){const lab=o.label??o.name;for(const[x,v]of Object.entries(o))flat(v,(x==='value'||x==='href'||x==='timestamp')&&(lab||k)?(lab||k)+' '+x:Array.isArray(o)?k:x,a)}else a.push([String(k),o])};
+const fix=s=>{try{return decodeURIComponent(escape(s))}catch{return s}};
+const walk=o=>{if(!o||typeof o!=='object')return;const a=[];flat(o,'',a);const urls=new Set(a.filter(([,v])=>typeof v==='string').map(([,v])=>v.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/)?.[1]).filter(Boolean));if(!urls.size)return;
+if(urls.size>1||Array.isArray(o)){Object.values(o).forEach(walk);return}
+const id=[...urls][0];if(seen.has(id))return;seen.add(id);const g=r=>a.find(([k,v])=>r.test(k)&&v&&!/^https?:/.test(v))?.[1];const ts=a.find(([k,v])=>/time|date|saved/i.test(k)&&+v>1e9)?.[1];
+const cap=g(/caption/i),d=ts?new Date(+ts*(+ts<1e11?1000:1)):null;out.push({by:fix(String(g(/user ?name/i)??g(/^title$/i)??g(/owner|author/i)??'unknown')).replace(/^@/,''),cap:cap?fix(String(cap)):'',when:d?d.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'date unknown'})};walk(j);return out}
+const caps=['Charred corn pasta\nBlend half the corn for the sauce\nFinish with basil','Five-spice aubergine\nSalt it first\nFry until collapsed','Butter beans on toast\nWarm slowly in oil\nAdd lemon','Chicken and rice, one pan\nBrown the skin first\nAdd rice to the same pan','Courgette fritters\nSqueeze out the water\nFry small','Crispy rice salad\nPress the rice flat\nDress while warm'];
+const who=['trayday','cornersupper','beanscene','thelazyladle','forkandaway','stirhappy'];
+const A={
+go:d=>location.hash=d.to,chip:d=>{chip=+d.i;draw()},
+open(d){const s=by(d.id);show(`<h2>${esc(s.title)}</h2><p class="mute">@${esc(s.by)}, saved ${esc(s.when)}</p>${s.ok?`<p style="margin-top:12px">${esc(s.sum)}</p><ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:`<label class="field">Paste the caption<textarea id="cap" rows="5"></textarea></label>`}${s.done?`<p><b>Your note:</b> ${esc(s.done.note||'none')}</p>`:''}<details><summary style="padding:10px 0;cursor:pointer;font-weight:600">Fix details</summary><label class="field">Title<input id="ti" value="${esc(s.title)}"></label><label class="field">Topic<select id="tp">${T.map((n,i)=>`<option value="${i}" ${i===s.t?'selected':''}>${esc(n)}</option>`).join('')}</select></label></details><div class="row" style="margin-top:18px"><button class="btn go" data-a="save" data-id="${s.id}">Save</button>${s.ok&&!s.done?`<button class="btn" data-a="done" data-id="${s.id}">Mark done</button>`:''}<button class="btn" data-a="del" data-id="${s.id}">Delete</button><button class="btn" data-a="shut">Close</button></div>`)},
+save(d){const ti=$('#ti').value.trim(),tp=+$('#tp').value,cap=$('#cap')?.value.trim();shut();change(()=>{const s=by(d.id);if(ti)s.title=ti;s.t=tp;if(cap){const l=cap.split('\n').map(x=>x.trim()).filter(Boolean);if(s.title.startsWith('Post by @'))s.title=l[0].slice(0,80);s.pts=l.slice(1,7);s.ok=true}},'Saved')},
+del(d){shut();change(()=>{S.saves=S.saves.filter(s=>s.id!==d.id);S.plan=S.plan.filter(p=>p.id!==d.id)},'Deleted')},
+done(d){photo=null;const s=by(d.id);show(`<h2>How did it go?</h2><p>${esc(s.title)}</p><label class="field">Note for your book (optional)<input id="nt" maxlength="140" placeholder="Would make again, more lemon"></label><label class="field">Photo (optional)<input type="file" id="ph" accept="image/*"></label><div class="row" style="margin-top:18px"><button class="btn go" data-a="fin" data-id="${s.id}">Mark done</button><button class="btn" data-a="shut">Cancel</button></div>`)},
+fin(d){const note=$('#nt').value.trim(),s=by(d.id),was=ready(s.t);shut();change(()=>{by(d.id).done={note,photo};const p=S.plan.find(p=>p.id===d.id);if(p)p.st='Done'});toast(!was&&ready(s.t)?`Done. ${T[s.t]} can now be a book.`:'Marked done')},
+skip:d=>change(()=>{S.plan.find(p=>p.id===d.id).st='Skipped'},'Skipped'),
+swap(d){const c=S.saves.filter(s=>s.ok&&!s.done&&!S.plan.some(p=>p.id===s.id));if(!c.length)return toast('Nothing else to swap in',false);change(()=>{const s=c[S.n++*5%c.length];S.plan.find(p=>p.id===d.id).id=s.id},'Swapped')},
+undo(){if(undo){S=JSON.parse(undo);undo=null;store();draw()}$('#toast').hidden=true},shut,
+reset:()=>change(()=>{S=fresh();q='';chip=-1;found=null;preview=false},'Back to the sample saves'),
+sample(d){found=caps.map((c,i)=>({by:who[i],cap:+d.i?c:'',when:['December','November','October','September','August','July'][i]+' 2026'}));draw();scrollTo(0,0)},
+cancel(){found=null;draw()},
+import(){const p=[...document.querySelectorAll('.pick input:checked')].map(e=>found[e.value]),t=+$('#topic').value;if(!p.length)return toast('Pick at least one post',false);found=null;q='';chip=-1;change(()=>p.reverse().forEach(f=>{const l=f.cap.split('\n').map(x=>x.trim()).filter(Boolean);S.saves.unshift({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),t,title:l[0]?.slice(0,80)||'Post by @'+f.by,min:null,by:f.by,when:f.when,sum:'',pts:l.slice(1,7),ok:!!l.length,done:null})}),`Added ${p.length} to your library`);location.hash='library'},
+move:d=>change(()=>{const a=order(d.t).ids,i=+d.i,j=i+ +d.d;[a[i],a[j]]=[a[j],a[i]]}),
+out:d=>change(()=>{const b=order(d.t);b.ids=b.ids.filter(i=>i!==d.id);b.out.push(d.id)},'Removed from the book. Still in your library.'),
+back:d=>change(()=>{S.books[d.t].out=[]},'Put back'),
+prev(){preview=!preview;draw();scrollTo(0,0)},turn(d){const p=$('#pages');p.scrollBy({left:d.i*(p.children[0].offsetWidth+16),behavior:'smooth'})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=rows()}if(e.target.id==='bt'){S.books[e.target.dataset.t].title=e.target.value;$('.cover h2').textContent=e.target.value;store()}});
+document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
+if(e.target.id==='file'){try{const r=parse(JSON.parse(await f.text()));if(!r.length)throw 0;found=r;draw();scrollTo(0,0)}catch{$('#err').textContent='No saved posts found in that file. Check it is saved_posts.json, not the zip or the HTML version.'}}
+if(e.target.id==='ph'){try{const b=await createImageBitmap(f),k=Math.min(1,480/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75)}catch{toast('That photo couldn’t be read. Try a JPEG or PNG.',false)}}});
+addEventListener('hashchange',()=>{preview=false;draw();scrollTo(0,0)});
+draw();
+}
+</script></body></html>
