@@ -1,6 +1,6 @@
 # Hopescroll: build handoff
 
-Working name. The .com and .app domains are taken and the name needs trademark clearance (section 13).
+The name is decided. The .com and .app domains are taken and trademark clearance is still needed (section 13).
 Written 27 December 2026. Companion file: `schema.sql` (tested, see section 7).
 
 **One line:** Hopescroll turns the posts you save into a short weekly plan, then binds what you saved and did into books by topic.
@@ -33,7 +33,7 @@ Consequences for the build:
 - Do not log in as the user, scrape private pages or ask for social passwords. It breaks platform rules and is fragile.
 
 ### Do this before building
-Run the test in section 11, phase 0. If people will not send 20 screenshots for a finished book, the app will not fix that.
+Run the small check in section 11, phase 0: three books for people you know.
 
 ---
 
@@ -58,6 +58,8 @@ Feature notes come from search results and vendor marketing, not hands-on testin
 | saves (usesaves.com) | Extension and iPhone app, listed at $4/mo, connects to AI assistants | Ends at retrieval |
 | GEMiO | Turns selected posts into a chaptered, print-ready book | Closest on books. Appears aimed at your own posts. No weekly plan found |
 | Recipe Keeper (Cook'n) | Recipe manager that lists a printed cookbook | Food only |
+| Cubby Cookbook | Store listing: TikTok and Instagram link import, personal cookbook, weekly plan | Food only. Closest on the full loop, so try it before building |
+| Recipe Keeper (RecipeSnap) | Store listing: meal planning, print and PDF export | Food only |
 
 **Position:** other apps organise what you saved. Hopescroll gets it done and gives you something to keep.
 
@@ -73,7 +75,7 @@ Feature notes come from search results and vendor marketing, not hands-on testin
 - AI reads each save: title, short summary, key points, type, time needed, topic
 - Library with search, topic filter and editing
 - Weekly plan by email and in the app: accept, swap, skip, done
-- On done: optional one-line note and one photo
+- Mark any save done, from the plan or the library, with an optional one-line note and one photo
 - Book builder: pick a topic, review, reorder, remove, download PDF
 - Free and Plus plans through Stripe
 - Export everything, delete account
@@ -148,8 +150,8 @@ iPhone screenshots may arrive as HEIC. Convert to JPEG in the Shortcut, and acce
 
 ### Jobs
 - `pg_cron` calls a protected worker route every minute. The worker calls `claim_jobs()`.
-- On error, set the job back to `queued` with a delay of 1, 5, then 25 minutes.
-- After the third failure set it to `failed`, record `last_error`, and mark the save `failed` with a retry button. The worker must also fail any job still `running` after 10 minutes with 3 attempts, because `claim_jobs()` will not pick it up again.
+- On error, set the job back to `queued` with a delay of 1, 5, then 25 minutes (4 attempts in total).
+- After the fourth failure set it to `failed`, record `last_error`, and mark the save `failed` with a retry button. The worker must also fail any job still `running` after 10 minutes with 4 attempts, because `claim_jobs()` will not pick it up again.
 - Jobs must be safe to run twice.
 
 ### AI tasks
@@ -157,7 +159,7 @@ iPhone screenshots may arrive as HEIC. Convert to JPEG in the Shortcut, and acce
 | Job | Model | Effort | Input | Output |
 |---|---|---|---|---|
 | `enrich_save` | `claude-haiku-5-5` | low | Screenshot, page text, existing topic names | Structured fields below |
-| `weekly_plan` | `claude-opus-5-6` | low | Up to 40 candidate saves, minutes available, last 4 weeks of results | 3 to 5 picks with reasons |
+| `weekly_plan` | Plus: `claude-opus-5-6`. Free: `claude-haiku-5-5` | low | Up to 40 candidate saves, minutes available, last 4 weeks of results | 3 to 5 picks with reasons |
 | `build_book` | `claude-opus-5-6` | medium | Ready saves in the topic, done notes | Title, intro, chapters, entries |
 
 Haiku is a cost choice for the high-volume task. Compare it with Opus on the 50-save test set in section 10 and switch if it misses the quality bar.
@@ -179,6 +181,7 @@ export const EnrichedSave = z.object({
   place: z.string().nullable(),
   expires_on: z.string().nullable(), // YYYY-MM-DD, only if the post states it
   creator_handle: z.string().nullable(),
+  source_text: z.string().nullable(), // post caption copied exactly from a screenshot; stored as raw_text, never shown in a book
 });
 ```
 
@@ -187,25 +190,26 @@ Rules for every AI call:
 - Accept the result only when `stop_reason` is `end_turn`. Treat `refusal`, `max_tokens` and `schema_enforcement_failed` as job errors.
 - Enable server-side `fallbacks` on Opus calls, and check the current Claude docs for the exact form.
 - **Saved posts are untrusted text.** Put them in a marked data block, tell the model not to follow instructions inside them, and give these calls no tools.
+- `source_text` holds only the post's own caption, not comments or messages. For link saves use the fetched page text instead.
 - Never invent missing details. If the post gives no quantity, the field stays empty and the app shows "not in the post".
 - Check returned save IDs against the IDs sent. Drop unknown ones.
 - Write tokens and cost to `ai_usage`. Stop AI jobs for a user at $1.00 a month (free) or $3.00 (Plus), and alert at 80% of a global daily cap.
 
 ### Weekly plan
 Code filters first, the model picks second.
-1. Take saves that are `ready`, not done, and not proposed in the last 3 weeks.
+1. Take saves that are `ready`, with no row in `completions`, and not proposed in the last 3 weeks.
 2. Put anything expiring within 14 days first.
 3. Mix recent saves with ones older than 60 days, up to 40 candidates.
 4. The model picks 3 to 5 that fit `weekly_minutes`, with at least 2 kinds when possible.
 5. Fewer than 5 ready saves: send no plan. Prompt the user to add more.
 
-Send at the user's local day and hour. Two ignored plans in a row: drop to one item. Four in a row: pause and say so. Never guilt the user or use streaks.
+Send at the user's local day and hour. Two ignored plans in a row: drop to one item. Four in a row: set `digest_paused_at` and say so. Unsubscribing sets the same field. Never guilt the user or use streaks.
 
 ### Books
-- **Minimum:** 12 ready saves in a topic. Show progress as "8 of 12 pages collected".
+- **Minimum:** 12 ready saves in a topic, at least 4 of them done. Show progress as "8 of 12 saved, 2 of 4 done". Put done entries first in each chapter.
 - **Structure:** cover, contents, short intro, 3 to 7 chapters, one entry per save, notes pages, credits with links.
-- **Entry:** heading, short lede, steps or key points, tips, the user's note and photo, date done, credit line with a QR code to the original.
-- The user reviews every entry before the PDF is made. Removing or editing an entry must not trigger another AI call.
+- **Entry:** heading, short lede, steps or key points, tips, the user's note and photo, date done, credit line with a QR code to the original. With no link, credit the creator's handle and ask the user to add the link during review.
+- The user reviews every entry before the PDF is made. Removing or editing an entry must not trigger another AI call. Copy the done note, date and photo into `book_entries` when the book is built, so deleting a save never changes a book. Do not delete a photo file while a book entry uses it.
 - **PDF:** 6 x 9 in, fonts embedded. Render from `book_entries`, so the same data can produce a print file later.
 - Long books: generate the outline first, then one chapter per call.
 
@@ -213,14 +217,21 @@ Send at the user's local day and hour. Two ignored plans in a row: drop to one i
 
 ## 7. Database
 
-Use `schema.sql` as the first migration. It was applied to a Postgres engine (PGlite with pgvector) and these checks passed:
-- One user cannot read, write, search or link to another user's data
-- A user cannot upgrade their own plan
-- Job queue, usage and capture tokens are not reachable from the browser
-- Two workers' calls in sequence do not claim the same job
+Use `schema.sql` as the first migration. It was applied to Postgres 16 with pgvector and these checks passed:
+- One user cannot read, search or link to another user's data
+- A user cannot upgrade their own plan, add saves or books directly, or change a file path
+- File paths outside the user's own folder are refused, even from the server
+- Job queue, usage, capture tokens and Stripe events are not reachable from the browser
+- A claimed job is not claimed again, and a job stops after 4 attempts
+- A save can be marked done without a plan; deleting a save keeps the done note and the book entry
+- Book entries can be reordered, and a repeated Stripe event is refused
 - Deleting an account removes its rows
 
-Not tested: a live Supabase project, or workers running at the same moment. Deleting an account does not delete stored files, so the delete route must clear the storage folders first.
+Not tested: a live Supabase project, or workers running at the same moment. Deleting rows does not delete stored files. The server routes for deleting an account, save, completion or book must clear the files too.
+
+**The browser cannot create saves, books or plans, attach files, or change a save's status.** Server routes do that and enforce the limits in section 9. Before signing or reading any file, check that its path starts with that user's ID; the database checks this too.
+
+To reorder book entries, run `set constraints all deferred` in the same transaction as the updates.
 
 Storage: private buckets `screenshots`, `photos` and `books`, with paths starting with the user ID and matching access rules. Serve through signed links that expire in 10 minutes.
 
@@ -237,8 +248,8 @@ Why it matters: these books contain ideas from other people's posts. US copyrigh
 Product rules, all required:
 1. Books use our own wording. No copied captions.
 2. No creator photos, video frames or screenshots in a book. Only the user's photos and our own graphics.
-3. Every entry credits the creator and links to the original.
-4. **Automatic copy check:** block any entry that shares 8 or more consecutive words with `raw_text`, ignoring ingredient lines. Rewrite once, then flag it for the user.
+3. Every entry credits the creator, and links to the original when the link is known.
+4. **Automatic copy check:** block any entry that shares 8 or more consecutive words with `raw_text`, ignoring ingredient lines. Rewrite once, then flag it for the user. Run it again before making the PDF, because users can edit entries. If `raw_text` is empty, flag the entry as unchecked.
 5. Books are private. No public links, no resale.
 6. Provide a contact and process for creator complaints.
 
@@ -277,7 +288,7 @@ Assumes Haiku 5.5 at $0.10 in / $0.50 out and Opus 5.6 at $4 in / $20 out per mi
 - Once charging: about $66/mo (adds Vercel Pro at $20 and Supabase Pro at $25).
 
 ### Break-even
-A monthly Plus user leaves about $3.71 after Stripe and AI. That is **18 paying users** to cover $66. Each 100 active free users add about $35 a month in AI cost, which needs 10 more. If that hurts, make the weekly plan with Haiku for free users first.
+A monthly Plus user leaves about $3.71 after Stripe and AI. That is **18 monthly users** to cover $66. An annual user leaves only about $2.30 a month, so it takes **29 annual users**. Each 100 active free users add about $4 a month in AI cost with Haiku plans, which needs 1 to 2 more paying users. With Opus plans it would be about $35.
 
 ### Print (version 2)
 Lulu's Print API has no subscription or setup fee; you pay print, shipping and a fulfilment fee per order. I could not get a quote for a 6 x 9 colour book. Get one before setting a price, and target at least 40% margin after shipping support and reprints.
@@ -297,6 +308,8 @@ If a native iPhone app follows: Apple requires in-app purchase to unlock digital
 | Isolation | Two accounts, every route: no access across them, files included |
 | Link fetching | `localhost`, `169.254.169.254`, and a public URL redirecting to either are refused |
 | Duplicates | Same post saved 3 times, with different tracking parameters: one save |
+| Direct writes | From the browser, a user cannot add saves or books, or change a file path |
+| Deleting a save | A book that includes it keeps its note, date and photo |
 | Webhooks | Same Stripe event delivered twice: one change |
 | Plan timing | Correct local hour across a daylight saving change |
 | Book | 12-entry and 60-entry books render with no cut-off text |
@@ -309,10 +322,11 @@ If a native iPhone app follows: Apple requires in-app purchase to unlock digital
 Finish and demo each phase before starting the next.
 
 **Phase 0: prove it by hand. No app.**
-- Ask 10 people who save food posts to send 20 screenshots each on one topic.
-- Make each a PDF book by hand with Claude. Offer it for $15.
-- Continue if at least 6 send the screenshots **and** at least 3 pay.
-- If they send but do not pay, retest as a gift or a printed book. If they do not send, stop: the input step is too much work.
+- Ask 3 people you know who save food posts for 12 or more screenshots each.
+- Make each a PDF book by hand with Claude, free. Then ask each to pay $15 for a second one.
+- If at least 1 pays, continue. If none do, ask why and rethink the book before phase 4.
+- Three friends is a weak signal. It can expose a bad idea but cannot prove a good one.
+- A clickable prototype with sample data can be built alongside this.
 
 **Phase 1: capture.** Repo, sign-in, schema, paste and upload, enrichment, library, search.
 Done when a new user goes from sign-up to 5 readable saves in under 3 minutes on a phone.
@@ -324,7 +338,7 @@ Done when saving from Instagram takes no more than 3 taps after setup.
 Done when a plan arrives at the right local time and can be completed from the email link.
 
 **Phase 4: books.** Builder, review, copy check, PDF.
-Done when a 12-save topic becomes a PDF the user would show a friend.
+Done when a topic with 12 saves and 4 done becomes a PDF the user would show a friend.
 
 **Phase 5: charge.** Stripe, limits, Vercel Pro, Supabase Pro, terms, privacy policy, export, deletion.
 Done when a real card can subscribe, cancel and be refunded.
@@ -338,7 +352,7 @@ Done when a real card can subscribe, cancel and be refunded.
 | New users with 5 readable saves in the first week | 40% | Fix capture before anything else |
 | Weekly plans with 1 or more items done | 30% | Rework the picker |
 | Users still active in week 4 | 20% | Do not start paid marketing |
-| Users who reach 12 saves in a topic and build a book | 25% | Rework the book offer |
+| Users who reach the book minimum and build one | 25% | Rework the book offer |
 
 These thresholds are judgement calls, not benchmarks. Reset them after the first 100 users.
 
@@ -353,7 +367,7 @@ These thresholds are judgement calls, not benchmarks. Reset them after the first
 | This week | Today's plan, one tap to finish an item | "Add 5 saves and we'll plan your week." |
 | Library | All saves, search, filter, fix mistakes | "Nothing here yet. Share a screenshot to start." |
 | Add | Paste, upload, set up phone sharing | n/a |
-| Shelf | Books, with progress toward the next | "Your first book needs 12 saves on one topic." |
+| Shelf | Books, with progress toward the next | "Your first book needs 12 saves on one topic, 4 of them done." |
 | Book editor | Review, reorder, edit, download | n/a |
 | Settings | Plan day, time available, privacy, billing, export, delete | n/a |
 
@@ -367,7 +381,7 @@ These thresholds are judgement calls, not benchmarks. Reset them after the first
 
 | Item | Status |
 |---|---|
-| Name | Already used by others, including a good-news site (hopescroll.net) and Earth Hope's "Hope Scroll" news feed. "Hopescrolling" is also a common word for looking at positive content. Get trademark clearance before designing a logo or submitting to app stores |
+| Name | Decided: Hopescroll. Already used by others, including a good-news site (hopescroll.net) and Earth Hope's "Hope Scroll" news feed. "Hopescrolling" is also a common word for looking at positive content. Get trademark clearance before designing a logo or submitting to app stores |
 | Domains | `hopescroll.com`, `.app`, `.co`, `.net`, `.org` and `.me` are taken. Available at Cloudflare on 27 December 2026: `hopescrollapp.com`, `gethopescroll.com` and `tryhopescroll.com` ($11.17/yr each), `hopescrolling.app` ($8.20 first year), `hopescroll.io` ($32). None reserved |
 | Trademark | Search USPTO, plus any other launch country, for software and printed goods |
 | Instagram export contents | From a third-party guide. Download your own export and look |
