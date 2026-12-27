@@ -371,7 +371,7 @@ These thresholds are judgement calls, not benchmarks. Reset them after the first
 | Book editor | Review, reorder, edit, download | n/a |
 | Settings | Plan day, time available, privacy, billing, export, delete | n/a |
 
-**Look:** a real bookshelf, not a dashboard. Each topic is a spine that thickens as saves come in. That spine is the one memorable visual, so spend the design effort there. Use one strong cover colour per topic on a plain white or near-black ground.
+**Look:** a real bookshelf, not a dashboard. Each topic is a spine that thickens as saves come in. That spine is the one memorable visual, so spend the design effort there. Keep it calm: one muted cover colour per topic (sage, oat, mist blue, dusty rose) on a soft white or deep grey-green ground, a quiet book typeface, and no bright or saturated colours.
 
 **Voice:** short, warm, dry. "Saved in March. Ready to cook it?" Never "You're falling behind".
 
