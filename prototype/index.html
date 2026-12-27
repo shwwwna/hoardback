@@ -1,41 +1,48 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Hopescroll prototype</title>
-<meta name="claude:search" content="Clickable prototype of Hopescroll, an app that turns saved Instagram posts into a short weekly plan and then into books by topic. People finish or swap plan items, search a library, import a saved posts JSON file, and arrange a book. Calm, muted look with a shelf of book spines that thicken as saves are added. Uses sample data.">
+<meta name="claude:search" content="Clickable prototype of Hopescroll, an app that turns saved Instagram posts into a short weekly plan and then into books by topic. People finish or swap plan items, search a library, import a saved posts JSON file, and arrange a book. Calm, muted photo-feed layout with topic circles, a three-column grid and a shelf of book spines that thicken as saves are added. Uses sample data.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfcfb,#1c2322);--ink:light-dark(#2f3c3a,#e6ebe8);--soft:light-dark(#eff3f1,#27302e);--mute:light-dark(#5f6d6a,#a5b1ad);--line:light-dark(#dbe2df,#3b4644)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16151a);--ink:light-dark(#2b2930,#ece9f0);--soft:light-dark(#f5f3f7,#232129);--mute:light-dark(#6c6775,#a9a3b3);--line:light-dark(#e6e2ea,#34313b);--acc:light-dark(#7d6484,#c6b2ce)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.spine b,.brand{font-family:Literata,Georgia,serif;font-weight:400;line-height:1.18;letter-spacing:-.01em;margin:0;text-wrap:balance}
-h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}h3{font-size:19px}p{margin:0}
+.brand,.spine b,.cover h2,.page h3{font-family:Literata,Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h1,h2,h3{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:24px}h2{font-size:20px}h3{font-size:17px}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #557d86;outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(20px,calc(50vw - 500px))}
-.brand{font-size:23px;color:inherit;text-decoration:none}
-nav{display:flex;gap:4px}
-nav a{padding:10px 14px;min-height:44px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
-main{max-width:1040px;margin:auto;padding:20px 20px 120px}
+:focus-visible{outline:3px solid #7d6484;outline-offset:2px}
+header{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.brand{font-size:25px;color:inherit;text-decoration:none}
+nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+nav a{display:grid;justify-items:center;gap:1px;padding:6px 12px;min-width:68px;color:var(--mute);text-decoration:none;font-size:13px}nav svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav a[aria-current]{color:var(--ink);font-weight:600}nav a[aria-current] svg{stroke-width:2.6}
+main{max-width:600px;margin:auto;padding:18px 16px 40px}
 .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
 .mute{color:var(--mute)}.small{font-size:14px}
-.btn{min-height:44px;padding:9px 18px;border-radius:22px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:none;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:inherit}
-.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:none;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+.btn.go{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.t0{background:light-dark(#d5ded2,#35423a)}.t1{background:light-dark(#ebe4d3,#443f33)}.t2{background:light-dark(#d3dde4,#33404a)}.t3{background:light-dark(#ebdedb,#463a39)}
-.plan{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
-.card{border-radius:6px 18px 18px 6px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:14px;align-content:space-between;position:relative}
-.card>svg{width:110px}
-.card:first-child{grid-row:span 2;grid-template-columns:1fr}.card:first-child>svg{width:min(260px,75%);justify-self:center;order:-1}.card:first-child h2{font-size:clamp(27px,3.6vw,36px)}
-.card .row{grid-column:1/-1}.card p{margin-top:8px;max-width:44ch}
-.card .btn.go{color:inherit;background:currentColor;border-color:currentColor}.card .btn.go span{color:var(--bg)}
-.gone{grid-column:1/-1;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:12px;grid-row:auto!important}
+.t0{background:light-dark(#eedadb,#49383c)}.t1{background:light-dark(#f1e2d1,#4a4034)}.t2{background:light-dark(#dfd9ea,#3d3849)}.t3{background:light-dark(#d6e1e8,#34414a)}
+.rings{display:flex;gap:14px;overflow-x:auto;margin:0 -16px 6px;padding:2px 16px 14px;border-bottom:1px solid var(--line)}
+.rings a{flex:none;width:80px;text-align:center;font-size:13px;line-height:1.25;color:inherit;text-decoration:none}
+.ring{display:block;width:76px;height:76px;margin:0 auto 6px;border-radius:50%;padding:3px}.ring i{display:grid;place-items:center;height:100%;border-radius:50%;border:3px solid var(--bg)}.ring svg{width:40px}
+.card{margin:0 -16px;padding:12px 0 22px;border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:10px;padding:0 16px 10px;line-height:1.3}.who i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}.who i svg{width:24px}
+.pic{width:100%;aspect-ratio:1/.86;border:0;display:grid;place-items:center;cursor:pointer;color:inherit}.pic svg{width:52%}
+.acts{display:flex;align-items:center;gap:4px;padding:10px 16px 8px}.acts .btn.go{margin-right:auto}
+.act{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;background:none;cursor:pointer}.act svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cap{padding:0 16px}.gone{display:flex;justify-content:space-between;gap:12px;padding:16px}
+.end{text-align:center;padding:26px 0 6px}
+.grid{list-style:none;padding:0;margin:14px -16px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.tile{width:100%;aspect-ratio:1;border:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;color:inherit;font-size:14px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}.tile b{font-weight:500;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.tile>span{display:flex;justify-content:space-between;align-items:end;font-size:13px}.tile svg{width:28px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px}.chips .chip{flex:none}
 .note{background:var(--soft);padding:16px 20px;border-radius:14px;margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.find{width:100%;min-height:48px;border:1px solid var(--line);border-radius:24px;background:var(--bg);padding:0 20px;margin-bottom:12px}
+.find{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 16px;margin-bottom:12px}
 .chip{min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:600;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .list{list-style:none;padding:0;margin:18px 0 0}
 .list li{border-bottom:1px solid var(--line)}
@@ -48,15 +55,15 @@ main{max-width:1040px;margin:auto;padding:20px 20px 120px}
 .tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:26px}
 .tally a{color:inherit;text-decoration:none;display:block}
 .bar{height:10px;border-radius:5px;background:var(--soft);margin:5px 0 2px;overflow:hidden}.bar div{height:100%}
-.edit{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}
-.cover{aspect-ratio:2/3;border-radius:4px 12px 12px 4px;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 10px 0 rgb(0 0 0/.045);overflow-wrap:anywhere}
+.edit{display:grid;gap:22px;align-items:start}
+.edit>.cover{width:210px;justify-self:center}.cover{aspect-ratio:2/3;border-radius:4px 12px 12px 4px;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 10px 0 rgb(0 0 0/.045);overflow-wrap:anywhere}
 .cover svg{width:85%;align-self:center}.cover h2{font-size:34px}
 .field{display:block;font-weight:600;margin-top:14px}.field input,.field select,.field textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:400}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;align-items:center}
 .sq{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;cursor:pointer;display:grid;place-items:center}.sq:disabled{opacity:.3}.sq svg{width:18px}
 .pages{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 18px}
 .page{flex:none;width:min(330px,82vw);aspect-ratio:2/3;scroll-snap-align:center;border:1px solid #dbe2df;border-radius:3px 9px 9px 3px;padding:26px 24px;overflow:auto;font-size:15px}
-.page:not(.cover){background:#fff;color:#2f3c3a;color-scheme:light}.page.cover{border:0;overflow:hidden}.page ul,.page ol{padding-left:18px}.page img{width:100%;border-radius:4px;margin-top:10px}.page h3{margin-bottom:10px}
+.page:not(.cover){background:#fff;color:#2b2930;color-scheme:light}.page.cover{border:0;overflow:hidden}.page ul,.page ol{padding-left:18px}.page img{width:100%;border-radius:4px;margin-top:10px}.page h3{margin-bottom:10px}
 .page blockquote{margin:14px 0 0;padding:12px 14px;border-radius:8px}
 dialog{border:0;border-radius:20px;padding:26px;width:min(520px,calc(100vw - 24px));max-height:88dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(30 42 40/.45)}
 dialog ul{padding-left:20px}
@@ -64,11 +71,13 @@ dialog ul{padding-left:20px}
 #toast button{border:0;background:none;font-weight:700;min-height:44px;padding:0 14px;text-decoration:underline;cursor:pointer}
 .drop{border-radius:6px 20px 20px 6px;padding:28px;display:grid;gap:14px;justify-items:start}
 .drop input{max-width:100%}.pick{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;cursor:pointer}.pick input{width:22px;height:22px;accent-color:#b5918a}
-footer{max-width:1040px;margin:auto;padding:0 20px 110px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-@media(max-width:680px){nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px max(8px,env(safe-area-inset-bottom));justify-content:space-around}nav a{padding:10px 12px;font-size:15px}#toast{bottom:78px}.plan,.edit{grid-template-columns:minmax(0,1fr)}.card:first-child>svg{width:180px}.card{grid-template-columns:minmax(0,1fr) 84px}.card>svg{width:84px}.edit>.cover{width:210px}main{padding-top:8px;padding-bottom:40px}}
+footer{max-width:600px;margin:auto;padding:10px 16px 100px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#toast{bottom:84px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0}}
+@media(min-width:900px){body{padding-left:210px}header{position:fixed;inset:0 auto 0 0;width:210px;border:0;border-right:1px solid var(--line);padding:26px 22px}nav{inset:84px auto auto 0;width:209px;display:grid;justify-content:stretch;border:0;padding:0 10px;gap:4px}nav a{display:flex;align-items:center;gap:14px;font-size:16px;padding:11px 12px;border-radius:10px}nav a:hover{background:var(--soft)}.card,.grid{margin-inline:0}.pic{border-radius:6px}.who,.acts,.cap{padding-inline:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header><a class="brand" href="#week">Hopescroll</a><nav aria-label="Main"><a href="#week">This week</a><a href="#library">Library</a><a href="#shelf">Shelf</a><a href="#add">Add</a></nav></header>
+<header><a class="brand" href="#week">Hopescroll</a><nav aria-label="Main"><a href="#week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 14l2.2 2.2L15.500 12"/></svg>This week</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16"/></svg>Library</a><a href="#shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM8 7h5v13H8zM13.500 7.500l4-1.200 3.500 12.700-4 1.200z"/></svg>Shelf</a><a href="#add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8.500v7M8.500 12h7"/></svg>Add</a></nav></header>
 <main id="main"></main>
 <footer class="small mute"><span>Prototype with sample saves. Changes stay in this browser.</span><button class="btn small" data-a="reset">Start over</button></footer>
 <dialog id="dlg"></dialog>
@@ -77,12 +86,12 @@ footer{max-width:1040px;margin:auto;padding:0 20px 110px;display:flex;flex-wrap:
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T=['Weeknight dinners','Baking','Lisbon trip','Fix the flat'];
-const HEX=['#8fa58b','#c2ad83','#8aa0b3','#bd9a97'];
+const HEX=['#c39a9f','#cda882','#a496bd','#8ea8b8'];
 const ART=[
-'<path d="M14 54h72v18q0 16-16 16H30q-16 0-16-16z" fill="#51615e"/><path d="M14 54h16v34q-16 0-16-16z" fill="#6b7b77"/><path d="M3 58h12v8H3zM85 58h12v8H85z" fill="#51615e"/><ellipse cx="50" cy="54" rx="36" ry="9" fill="#e3d3ab"/><circle cx="37" cy="53" r="5" fill="#fff"/><circle cx="55" cy="56" r="4" fill="#d3aea8"/><circle cx="66" cy="52" r="4" fill="#fff"/><path d="M34 38q-8-9 0-17t0-16M52 38q-8-9 0-17t0-16M70 38q-8-9 0-17t0-16" fill="none" stroke="#f7faf6" stroke-width="5" stroke-linecap="round"/>',
+'<path d="M14 54h72v18q0 16-16 16H30q-16 0-16-16z" fill="#5d5669"/><path d="M14 54h16v34q-16 0-16-16z" fill="#7b7389"/><path d="M3 58h12v8H3zM85 58h12v8H85z" fill="#5d5669"/><ellipse cx="50" cy="54" rx="36" ry="9" fill="#e3d3ab"/><circle cx="37" cy="53" r="5" fill="#fff"/><circle cx="55" cy="56" r="4" fill="#d3aea8"/><circle cx="66" cy="52" r="4" fill="#fff"/><path d="M34 38q-8-9 0-17t0-16M52 38q-8-9 0-17t0-16M70 38q-8-9 0-17t0-16" fill="none" stroke="#f7faf6" stroke-width="5" stroke-linecap="round"/>',
 '<path d="M8 58q0-32 42-32t42 32q0 9-8 11v15H16V69q-8-2-8-11z" fill="#b39470"/><path d="M8 58q0-32 42-32-26 8-26 32v26h-8V69q-8-2-8-11z" fill="#c9ae8c"/><path d="M34 36l10 16M50 33l10 16M66 36l9 15" stroke="#f0e6d2" stroke-width="6" stroke-linecap="round"/>',
-'<path d="M12 28q0-8 8-8h60q8 0 8 8v48H12z" fill="#e3d3ab"/><path d="M12 56h76v20H12z" fill="#fff"/><path d="M20 30h16v20H20zM42 30h16v20H42zM64 30h16v20H64z" fill="#7a90a0"/><path d="M50 20V6M38 6h24" stroke="#fff" stroke-width="4"/><circle cx="30" cy="78" r="8" fill="#51615e"/><circle cx="70" cy="78" r="8" fill="#51615e"/><circle cx="50" cy="65" r="5" fill="#d3aea8"/><path d="M0 90h100" stroke="#fff" stroke-width="4"/>',
-'<path d="M44 34h14v58q-7 6-14 0z" fill="#b5918a"/><path d="M44 34h5v60q-3-1-5-2z" fill="#c8a9a3"/><path d="M20 12h44q18 0 24 18-12-6-24-4H20z" fill="#51615e"/><path d="M20 12h12v14H20z" fill="#71817d"/>'];
+'<path d="M12 28q0-8 8-8h60q8 0 8 8v48H12z" fill="#e3d3ab"/><path d="M12 56h76v20H12z" fill="#fff"/><path d="M20 30h16v20H20zM42 30h16v20H42zM64 30h16v20H64z" fill="#7a90a0"/><path d="M50 20V6M38 6h24" stroke="#fff" stroke-width="4"/><circle cx="30" cy="78" r="8" fill="#5d5669"/><circle cx="70" cy="78" r="8" fill="#5d5669"/><circle cx="50" cy="65" r="5" fill="#d3aea8"/><path d="M0 90h100" stroke="#fff" stroke-width="4"/>',
+'<path d="M44 34h14v58q-7 6-14 0z" fill="#b5918a"/><path d="M44 34h5v60q-3-1-5-2z" fill="#c8a9a3"/><path d="M20 12h44q18 0 24 18-12-6-24-4H20z" fill="#5d5669"/><path d="M20 12h12v14H20z" fill="#7b7389"/>'];
 const art=i=>`<svg viewBox="0 0 100 96" aria-hidden="true">${ART[i]}</svg>`;
 // title, minutes, handle, saved in, summary, points
 const RAW=[[
@@ -132,16 +141,20 @@ function change(f,m){undo=JSON.stringify(S);f();store();draw();if(m)toast(m)}
 const line=s=>`<li><button class="item" data-a="open" data-id="${s.id}"><i class="t${s.t}">${art(s.t)}</i><span><b>${esc(s.title)}</b><span class="small mute">${s.ok?esc(mins(s.min)):'Needs a caption'}, @${esc(s.by)}, saved ${esc(s.when)}</span></span><span class="small"><b>${s.done?'Done':''}</b></span></button></li>`;
 const V={
 week(){const p=S.plan.map(x=>({...x,s:by(x.id)})).filter(x=>x.s),live=p.filter(x=>!x.st),sum=live.reduce((a,x)=>a+(x.s.min||0),0),t=[0,1,2,3].find(t=>ready(t));
-return`<div class="top"><h1>${live.length?live.length+(live.length>1?' things':' thing')+' worth doing this week':'That’s your week'}</h1><p class="mute">${live.length?`${mins(sum)} of your 3 hours`:'New plan on Sunday.'}</p></div>
-<div class="plan">${[...live,...p.filter(x=>x.st)].map(({s,st})=>st?`<article class="card gone"><h3>${esc(s.title)}</h3><span class="mute">${st}</span></article>`:`<article class="card t${s.t}"><div><h2>${esc(s.title)}</h2><p>${esc(s.sum)}</p><p><b>${esc(mins(s.min))}</b>. Saved in ${esc(s.when)}.</p></div>${art(s.t)}<div class="row"><button class="btn go" data-a="done" data-id="${s.id}"><span>Mark done</span></button><button class="btn" data-a="open" data-id="${s.id}">See steps</button><button class="btn" data-a="swap" data-id="${s.id}">Swap</button><button class="btn" data-a="skip" data-id="${s.id}">Skip</button></div></article>`).join('')}</div>
+const I={swap:'<path d="M4 9h14l-4-4M20 15H6l4 4"/>',skip:'<path d="M6 6l12 12M18 6L6 18"/>'},ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+return`<div class="rings" aria-label="Your topics">${T.map((n,t)=>`<a href="#book-${t}" aria-label="${esc(n)}, ${dn(t)} of 4 done"><span class="ring" style="background:conic-gradient(${HEX[t]} ${Math.min(100,dn(t)*25)}%,var(--line) 0)"><i class="t${t}">${art(t)}</i></span>${esc(n)}</a>`).join('')}</div>
+<div class="top" style="margin:14px 0 6px"><h1>${live.length?live.length+(live.length>1?' things':' thing')+' for this week':'That’s your week'}</h1><p class="mute small">${live.length?`${mins(sum)} of your 3 hours`:'New plan on Sunday.'}</p></div>
+${[...live,...p.filter(x=>x.st)].map(({s,st})=>st?`<article class="card gone"><b>${esc(s.title)}</b><span class="mute">${st}</span></article>`:`<article class="card"><div class="who"><i class="t${s.t}">${art(s.t)}</i><span><b>${esc(s.by)}</b><br><span class="small mute">${esc(T[s.t])}, saved in ${esc(s.when)}</span></span></div><button class="pic t${s.t}" data-a="open" data-id="${s.id}" aria-label="See steps for ${esc(s.title)}">${art(s.t)}</button><div class="acts"><button class="btn go" data-a="done" data-id="${s.id}">Mark done</button><button class="act" data-a="swap" data-id="${s.id}">${ico('swap')}Swap</button><button class="act" data-a="skip" data-id="${s.id}">${ico('skip')}Skip</button></div><div class="cap"><h2>${esc(s.title)}</h2><p>${esc(s.sum)}</p><p class="mute small">${esc(mins(s.min))}</p></div></article>`).join('')}
+<p class="end mute">That’s everything. Nothing more to scroll.</p>
 <div class="note">${t!=null?`<p><b>${esc(T[t])} is ready to become a book.</b> ${of(t).length} saves, ${dn(t)} done.</p><a class="btn go" href="#book-${t}">Make the book</a>`:`<p><b>${esc(T[0])}</b> needs ${Math.max(0,4-dn(0))} more done to become a book.</p><a class="btn" href="#shelf">See your shelf</a>`}</div>`},
-library(){return`<div class="top"><h1>Library</h1><p class="mute">${S.saves.length} saves</p></div><input id="q" class="find" type="search" aria-label="Search saves" placeholder="Search saves" value="${esc(q)}"><div class="row">${['All',...T].map((n,i)=>`<button id="c${i}" class="chip" data-a="chip" data-i="${i-1}" aria-pressed="${chip===i-1}">${esc(n)}</button>`).join('')}</div><ul class="list" id="list">${rows()}</ul>`},
+library(){return`<div class="top"><h1>Library</h1><p class="mute">${S.saves.length} saves</p></div><input id="q" class="find" type="search" aria-label="Search saves" placeholder="Search saves" value="${esc(q)}"><div class="chips">${['All',...T].map((n,i)=>`<button id="c${i}" class="chip" data-a="chip" data-i="${i-1}" aria-pressed="${chip===i-1}">${esc(n)}</button>`).join('')}</div><ul class="grid" id="list">${rows()}</ul>`},
 shelf(){return`<div class="top"><h1>Your shelf</h1><p class="mute">Books get thicker as you save.</p></div><div class="shelf">${T.map((n,t)=>`<button class="spine t${t}" data-a="go" data-to="book-${t}" style="width:${54+of(t).length*6}px;height:${[350,310,335,285][t]}px" aria-label="${esc(n)}, ${of(t).length} saves"><b>${esc(n)}</b>${art(t)}</button>`).join('')}</div>
 <div class="tally">${T.map((n,t)=>`<a href="#book-${t}"><h3>${esc(n)}</h3><p class="small">${of(t).length<12?of(t).length+" of 12 saved":of(t).length+" saved"}</p><div class="bar"><div style="width:${Math.min(100,of(t).length/.12)}%;background:${HEX[t]}"></div></div><p class="small">${dn(t)<4?dn(t)+" of 4 done":dn(t)+" done"}</p><div class="bar"><div style="width:${Math.min(100,dn(t)*25)}%;background:${HEX[t]}"></div></div></a>`).join('')}</div>`},
 add(){if(found)return picker();return`<div class="top"><h1>Bring in your saved posts</h1></div><div class="drop t1"><h2>Upload your Instagram export</h2><p>Choose <b>saved_posts.json</b> from the file Instagram sent you. It is read on this device and not uploaded.</p><input type="file" id="file" accept=".json,application/json" aria-label="Choose saved_posts.json"><p id="err" role="alert"></p></div>
 <div class="note"><p><b>No file yet?</b> Try a sample.</p><div class="row"><button class="btn" data-a="sample" data-i="1">Sample with captions</button><button class="btn" data-a="sample" data-i="0">Sample with links only</button></div></div>
 <h2 style="margin-top:32px">Get your file from Instagram</h2><ol><li>Open Accounts Center, then Your information and permissions.</li><li>Choose Export your information.</li><li>Pick Saved only, JSON format, All time.</li><li>Instagram tells you when it’s ready. Unzip it and look for saved_posts.json.</li></ol><p class="small mute">Menu names can change.</p>`}};
-function rows(){const w=q.toLowerCase(),r=S.saves.filter(s=>(chip<0||s.t===chip)&&(s.title+s.by+s.sum+s.pts.join()).toLowerCase().includes(w));return r.map(line).join('')||'<li style="padding:24px 0">No saves match. Try another word or topic.</li>'}
+const MON='January February March April May June July August September October November December'.split(' '),age=s=>s.id[0]==='i'?99:MON.indexOf(s.when);
+function rows(){const w=q.toLowerCase(),r=S.saves.filter(s=>(chip<0||s.t===chip)&&(s.title+s.by+s.sum+s.pts.join()).toLowerCase().includes(w)).sort((a,b)=>age(b)-age(a));return r.map(s=>`<li><button class="tile t${s.t}" data-a="open" data-id="${s.id}"><b>${esc(s.title)}</b><span><span>${s.ok?s.done?'Done':'':'Needs a caption'}</span>${art(s.t)}</span></button></li>`).join('')||'<li style="padding:24px 16px;grid-column:1/-1">No saves match. Try another word or topic.</li>'}
 function picker(){const c=found.filter(f=>f.cap).length,shown=found.slice(0,100);return`<div class="top"><h1>${found.length} saved post${found.length>1?'s':''} found</h1><p><b>${c?c+' with captions':'Links only, no captions'}</b></p></div><p>${c?'Pick the ones you still want. Posts with captions are ready to use.':'Your file says who posted and when, but not what. Pick the ones you want, then paste each caption.'}</p>${found.length>100?'<p class="small mute">Showing the first 100.</p>':''}
 <label class="field">Put them in<select id="topic">${T.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>
 <ul class="list">${shown.map((f,i)=>`<li><label class="pick"><input type="checkbox" id="p${i}" value="${i}"><span><b>${esc(f.cap?f.cap.split('\n')[0].slice(0,90):'Post by @'+f.by)}</b><br><span class="small mute">@${esc(f.by)}, saved ${esc(f.when)}</span></span></label></li>`).join('')}</ul><div class="row" style="margin-top:20px"><button class="btn go" data-a="import">Add to library</button><button class="btn" data-a="cancel">Choose another file</button></div>`}
