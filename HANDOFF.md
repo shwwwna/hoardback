@@ -1,13 +1,13 @@
-# Hoardback: build handoff
+# Instahoard: build handoff
 
-Working name. Domains were available when checked; the trademark search is still to do (section 13).
+Working name. Domains were available when checked; the name needs trademark clearance (section 13).
 Written 27 December 2026. Companion file: `schema.sql` (tested, see section 7).
 
-**One line:** Hoardback turns the posts you save into a short weekly plan, then binds what you saved and did into books by topic.
+**One line:** Instahoard turns the posts you save into a short weekly plan, then binds what you saved and did into books by topic.
 
 **Tagline:** Your saves, bound.
 
-**The name:** hoard + hardback. It names the habit (hoarding saves) and the reward (a book).
+**The name:** insta + hoard. It names the habit: saving posts faster than you use them.
 
 ---
 
@@ -17,7 +17,7 @@ Written 27 December 2026. Companion file: `schema.sql` (tested, see section 7).
 People save posts, screenshots and links they never open again. Many apps now sort saves into folders. Sorting does not get anything done, and nobody feels proud of a folder.
 
 ### The product loop
-1. **Save.** Share a link or screenshot to Hoardback.
+1. **Save.** Share a link or screenshot to Instahoard.
 2. **Do.** Every week it picks 3 to 5 saves that fit your time and proposes a plan.
 3. **Bind.** What you saved and did, with your notes and photos, becomes a book on that topic.
 
@@ -59,7 +59,7 @@ Feature notes come from search results and vendor marketing, not hands-on testin
 | GEMiO | Turns selected posts into a chaptered, print-ready book | Closest on books. Appears aimed at your own posts. No weekly plan found |
 | Recipe Keeper (Cook'n) | Recipe manager that lists a printed cookbook | Food only |
 
-**Position:** other apps organise what you saved. Hoardback gets it done and gives you something to keep.
+**Position:** other apps organise what you saved. Instahoard gets it done and gives you something to keep.
 
 **Weakness to respect:** a competitor could add a "make a book" button quickly. The defence is the done notes and photos collected over months, which a new app does not have.
 
@@ -367,8 +367,8 @@ These thresholds are judgement calls, not benchmarks. Reset them after the first
 
 | Item | Status |
 |---|---|
-| Name | No app, company or trademark called Hoardback appeared in two web searches. That is not a trademark search |
-| Domains | `hoardback.com` ($11.17/yr) and `hoardback.app` ($8.20 first year, $14.20 renewal) were available at Cloudflare on 27 December 2026. Not reserved |
+| Name | No product called Instahoard appeared in one web search. **"Insta" is a registered Meta trademark and Meta's brand rules bar combining it with another brand.** Get legal clearance before buying domains, designing a logo or submitting to app stores |
+| Domains | `instahoard.com` ($11.17/yr) and `instahoard.app` ($8.20 first year, $14.20 renewal) were available at Cloudflare on 27 December 2026. Not reserved |
 | Trademark | Search USPTO, plus any other launch country, for software and printed goods |
 | Instagram export contents | From a third-party guide. Download your own export and look |
 | TikTok and YouTube data | Test with 5 real links each |
@@ -377,7 +377,7 @@ These thresholds are judgement calls, not benchmarks. Reset them after the first
 | Lulu price | Use their calculator |
 | Copyright position | Lawyer, before print |
 
-**Backup names:** Savebound and Spinewell. For both, the .app domain was available and the .com was taken. Neither has had a name or trademark search.
+**Backup names:** Hoardback, Posthoard, Savehoard and Scrollhoard. For all four, the .com and .app domains were available on the same date. None has had a trademark search.
 
 ---
 

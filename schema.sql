@@ -1,4 +1,4 @@
--- Hoardback initial schema. Target: Supabase Postgres.
+-- Instahoard initial schema. Target: Supabase Postgres.
 -- Every user table has RLS on. Server jobs use the secret key and bypass RLS.
 
 create extension if not exists vector;
