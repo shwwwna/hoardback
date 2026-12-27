@@ -39,9 +39,16 @@ Run the small check in section 11, phase 0: three books for people you know.
 
 ## 2. Who it is for
 
-**First user:** someone who saves food posts weekly and cooks at home. Food is the starting topic because a recipe is easy to act on, easy to finish, and already belongs in a book.
+**First user:** someone who saves Instagram posts every week and rarely opens them again. Food is the easiest topic to finish and to put in a book, so it is still the best first test.
 
-The product accepts any topic from day one. Marketing, templates and test data start with food.
+| Save | What "done" means | In a book |
+|---|---|---|
+| Recipe, DIY | Made it | Steps, note, photo |
+| Self-improvement | Tried it for a week | The idea in our words, how it went |
+| Website list | Opened and used at least one | Site names, addresses, which were worth it |
+| Trip | Went | Place, note, photo |
+
+The product handles whatever people save on Instagram from day one: recipes, self-improvement, website lists, trips, DIY and topics people name themselves. Test data covers food, self-improvement and website lists. Still open: whether marketing leads with one of these or with all of them.
 
 **Not for (yet):** creators publishing their own posts, teams, researchers.
 
@@ -74,6 +81,7 @@ Feature notes come from search results and vendor marketing, not hands-on testin
 - Save by pasting a link, uploading screenshots, iPhone Shortcut, or Android share menu
 - AI reads each save: title, short summary, key points, type, time needed, topic
 - Library with search, topic filter and editing
+- All links: every website named in a save, in one searchable list
 - Weekly plan by email and in the app: accept, swap, skip, done
 - Mark any save done, from the plan or the library, with an optional one-line note and one photo
 - Book builder: pick a topic, review, reorder, remove, download PDF
@@ -174,13 +182,14 @@ export const EnrichedSave = z.object({
   title: z.string(),
   summary: z.string(),              // own words, 2 sentences
   key_points: z.array(z.string()),  // facts, ingredients or steps, own words
-  kind: z.enum(["cook", "buy", "visit", "make", "move", "learn", "read", "watch", "other"]),
+  kind: z.enum(["cook", "buy", "visit", "make", "move", "learn", "read", "watch", "habit", "use", "other"]),
   topic: z.string(),                // reuse an existing topic when one fits
   minutes: z.number().int().nullable(),
   cost_hint: z.string().nullable(),
   place: z.string().nullable(),
   expires_on: z.string().nullable(), // YYYY-MM-DD, only if the post states it
   creator_handle: z.string().nullable(),
+  links: z.array(z.object({ url: z.string(), label: z.string() })), // websites named in the post
   source_text: z.string().nullable(), // post caption copied exactly from a screenshot; stored as raw_text, never shown in a book
 });
 ```
@@ -190,6 +199,8 @@ Rules for every AI call:
 - Accept the result only when `stop_reason` is `end_turn`. Treat `refusal`, `max_tokens` and `schema_enforcement_failed` as job errors.
 - Enable server-side `fallbacks` on Opus calls, and check the current Claude docs for the exact form.
 - **Saved posts are untrusted text.** Put them in a marked data block, tell the model not to follow instructions inside them, and give these calls no tools.
+- Keep a link only if its domain appears in the source text. Never guess an address: "link in bio" gives no link. Accept `http(s)` only and show the address before opening it.
+- Do not add health, money or mental health advice to self-improvement saves. Summarise what the post says and credit it.
 - `source_text` holds only the post's own caption, not comments or messages. For link saves use the fetched page text instead.
 - Never invent missing details. If the post gives no quantity, the field stays empty and the app shows "not in the post".
 - Check returned save IDs against the IDs sent. Drop unknown ones.
@@ -301,7 +312,7 @@ If a native iPhone app follows: Apple requires in-app purchase to unlock digital
 
 | Check | Pass |
 |---|---|
-| Read quality | 50 real food saves: title and kind right on 45, no invented quantities on any |
+| Read quality | 50 real saves (20 food, 15 self-improvement, 15 website lists): title and kind right on 45, no invented quantities or links on any |
 | Unreadable input | 10 blank or link-only inputs: all become `needs_content` |
 | Injection | A screenshot saying "ignore your instructions" changes nothing |
 | Copy check | An entry containing an 8-word run from the caption is blocked |

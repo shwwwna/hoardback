@@ -4,7 +4,7 @@
 create extension if not exists vector;
 
 create type save_status  as enum ('queued', 'ready', 'needs_content', 'failed', 'archived');
-create type save_kind    as enum ('cook', 'buy', 'visit', 'make', 'move', 'learn', 'read', 'watch', 'other');
+create type save_kind    as enum ('cook', 'buy', 'visit', 'make', 'move', 'learn', 'read', 'watch', 'habit', 'use', 'other');
 create type capture_via  as enum ('paste', 'upload', 'ios_shortcut', 'android_share', 'import');
 create type item_status  as enum ('proposed', 'accepted', 'done', 'skipped');
 create type book_status  as enum ('draft', 'generating', 'ready', 'failed');
@@ -56,6 +56,7 @@ create table saves (
   title          text,
   summary        text,            -- our own words
   key_points     jsonb not null default '[]'::jsonb,
+  links          jsonb not null default '[]'::jsonb,  -- [{url, label}] named in the post, http(s) only
   kind           save_kind,
   minutes        integer check (minutes > 0),
   cost_hint      text,
@@ -269,7 +270,7 @@ grant select on profiles, topics, saves, save_images, plans, plan_items, complet
 grant update (timezone, digest_weekday, digest_hour, digest_paused_at, weekly_minutes, keep_screenshots)
   on profiles to authenticated;
 grant insert, update, delete on topics to authenticated;
-grant update (topic_id, title, summary, key_points, kind, minutes, cost_hint, place, expires_on, user_note)
+grant update (topic_id, title, summary, key_points, links, kind, minutes, cost_hint, place, expires_on, user_note)
   on saves to authenticated;
 grant update (status, day) on plan_items to authenticated;
 grant insert (user_id, save_id, plan_item_id, done_on, note), update (done_on, note)
